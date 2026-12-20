@@ -742,6 +742,10 @@ defmodule Solid.StandardFilter do
   #   to_string(datetime)
   # end
 
+  defp to_str(%_{} = input) do
+    if String.Chars.impl_for(input), do: to_string(input), else: inspect(input)
+  end
+
   defp to_str(input) when is_map(input), do: inspect(input)
   defp to_str(input) when is_list(input), do: inspect(input)
 
