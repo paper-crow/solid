@@ -5,6 +5,34 @@ defmodule Solid.StandardFilterTest do
 
   @loc %Solid.Parser.Loc{line: 1, column: 1}
 
+  defmodule Printable do
+    defstruct [:text, :secret]
+
+    defimpl String.Chars do
+      def to_string(%{text: text}), do: text
+    end
+  end
+
+  defmodule Opaque do
+    defstruct [:secret]
+  end
+
+  describe "string filters on structs" do
+    test "a struct with String.Chars is filtered as its text" do
+      assert StandardFilter.upcase(%Printable{text: "Sale", secret: "id-1"}) == "SALE"
+      assert StandardFilter.append(%Printable{text: "Sale", secret: "id-1"}, "!") == "Sale!"
+    end
+
+    test "a struct without String.Chars is still inspected" do
+      assert StandardFilter.downcase(%Opaque{secret: "x"}) ==
+               "%solid.standardfiltertest.opaque{secret: \"x\"}"
+    end
+
+    test "a plain map is still inspected" do
+      assert StandardFilter.upcase(%{"a" => 1}) == "%{\"A\" => 1}"
+    end
+  end
+
   describe "apply/4" do
     test "basic filter" do
       assert StandardFilter.apply("upcase", ["ac"], @loc, []) == {:ok, "AC"}
