@@ -2,6 +2,10 @@
 
 ## Bug fixes
 
+* Fix `!=`/`<>` comparisons against `blank` and `empty`, which were always `true` for
+  strings, lists and `nil`. They are now the exact negation of the `==` comparison
+  (cherry-picked from upstream edgurgel/solid#212)
+* Treat whitespace-only strings and `false` as `blank`, matching Ruby Liquid
 * Fix custom filters being silently skipped when their module has not been loaded yet
 
 # 1.3.2 (2026-06-14)
